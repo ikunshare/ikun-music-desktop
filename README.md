@@ -15,5 +15,5 @@
 
 ## 说明
 
-在(https://shop.ikunshare.com)[https://shop.ikunshare.com]购买ikun音源  
+在[https://shop.ikunshare.com](https://shop.ikunshare.com)购买ikun音源  
 继续使用[坤音](https://github.com/ikunshare/kunyin-desktop)
