@@ -15,6 +15,5 @@
 
 ## 说明
 
-本版本为修改版
-
-增加了一些音质并对UI进行了一些修改
+在(https://shop.ikunshare.com)[https://shop.ikunshare.com]购买ikun音源  
+继续使用[坤音](https://github.com/ikunshare/kunyin-desktop)
