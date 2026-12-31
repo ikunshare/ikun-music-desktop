@@ -1,6 +1,6 @@
 import { httpFetch } from '../../request'
 import { sizeFormate, formatPlayTime } from '../../index'
-import { eapi } from './utils/crypto'
+import { eapiRequest } from './utils/index'
 
 export default {
   limit: 30,
@@ -9,22 +9,12 @@ export default {
   allPage: 1,
 
   musicSearch(str: any, page: any, limit: any) {
-    const searchRequest = httpFetch('http://interface3.music.163.com/eapi/search/song/list/page', {
-      method: 'post',
-      headers: {
-        'User-Agent':
-          'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.90 Safari/537.36',
-        origin: 'https://music.163.com',
-      },
-      form: eapi('/api/search/song/list/page', {
-        keyword: str,
-        needCorrect: '1',
-        channel: 'typing',
-        offset: limit * (page - 1),
-        scene: 'normal',
-        total: page == 1,
-        limit: limit,
-      }),
+    const searchRequest = eapiRequest('/api/cloudsearch/pc', {
+      s: str,
+      type: 1, // 1: 单曲, 10: 专辑, 100: 歌手, 1000: 歌单, 1002: 用户, 1004: MV, 1006: 歌词, 1009: 电台, 1014: 视频
+      limit,
+      total: true,
+      offset: limit * (page - 1),
     })
     return searchRequest.promise.then(({ body }: any) => body)
   },
@@ -38,8 +28,6 @@ export default {
 
     return Promise.all(
       rawList.map(async (item: any) => {
-        item = item.baseInfo.simpleSongData
-
         const types: any[] = []
         const _types: Record<string, any> = {}
         let size
@@ -119,7 +107,7 @@ export default {
           return null
         }
       })
-    )
+    ).then((list) => list.filter((item) => item != null))
   },
 
   search(str: any, page = 1, limit: any, retryNum = 0) {
@@ -127,10 +115,10 @@ export default {
     if (limit == null) limit = this.limit
     return this.musicSearch(str, page, limit).then((result: any) => {
       if (!result || result.code !== 200) return this.search(str, page, limit, retryNum)
-      return this.handleResult(result.data.resources || []).then((list: any) => {
+      return this.handleResult(result.result.songs || []).then((list: any) => {
         if (!list || list.length === 0) return this.search(str, page, limit, retryNum)
 
-        this.total = result.data.totalCount || 0
+        this.total = result.result.songCount || 0
         this.page = page
         this.allPage = Math.ceil(this.total / this.limit)
 
